@@ -458,7 +458,10 @@ void InstanceView::paintEvent([[maybe_unused]] QPaintEvent* event)
 
     if (model()->rowCount() == 0) {
         painter.save();
-        QString emptyString = tr("Welcome!") + "\n" + tr("Click \"Add Instance\" to get started.");
+        QString emptyString = tr("¡Bienvenido, aventurero!") + "\n" +
+                              tr("Prepara tu instancia y reúne a tu gremio.") + "\n" +
+                              tr("Las crónicas de Alergicos a la pala comienzan aquí.") + "\n" +
+                              tr("Haz clic en «Añadir instancia» para comenzar tu aventura.");
 
         // calculate the rect for the overlay
         painter.setRenderHint(QPainter::Antialiasing, true);
