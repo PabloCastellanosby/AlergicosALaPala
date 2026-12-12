@@ -46,6 +46,7 @@ class CustomPage;
 }
 
 class NewInstanceDialog;
+class QRadioButton;
 
 class CustomPage : public QWidget, public BasePage {
     Q_OBJECT
@@ -76,7 +77,9 @@ class CustomPage : public QWidget, public BasePage {
 
    private:
     bool m_initialized = false;
+    bool m_defaultLoaderApplied = false;
     NewInstanceDialog* m_dialog = nullptr;
+    QRadioButton* m_neoForgeButton = nullptr;
     Ui::CustomPage* m_ui = nullptr;
     bool m_versionSetByUser = false;
     BaseVersion::Ptr m_selectedVersion;

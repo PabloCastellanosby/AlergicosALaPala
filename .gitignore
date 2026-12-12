@@ -62,3 +62,7 @@ flatbuild
 
 # Snap
 *.snap
+
+# Local mod files for the private Alergicos modpack; keep them out of Git.
+/modpack-local/mods/**
+!/modpack-local/mods/.gitkeep

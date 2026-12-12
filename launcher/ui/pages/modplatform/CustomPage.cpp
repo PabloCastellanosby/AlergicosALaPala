@@ -48,6 +48,12 @@
 #include "minecraft/VanillaInstanceCreationTask.h"
 #include "ui/dialogs/NewInstanceDialog.h"
 
+namespace {
+constexpr auto kServerMinecraftVersion = "1.21.1";
+constexpr auto kServerNeoForgeVersion = "21.1.268";
+constexpr auto kServerInstanceName = "Alergicos a la pala";
+}  // namespace
+
 CustomPage::CustomPage(NewInstanceDialog* dialog, QWidget* parent) : QWidget(parent), m_dialog(dialog), m_ui(new Ui::CustomPage)
 {
     m_ui->setupUi(this);
@@ -86,6 +92,9 @@ CustomPage::CustomPage(NewInstanceDialog* dialog, QWidget* parent) : QWidget(par
 
         // NOTE: the parent needs to be the same as the none filter to share the same group
         auto* radioButton = new QRadioButton(loader.displayName(), this);
+        if (loader == ModLoaderType::NeoForge) {
+            m_neoForgeButton = radioButton;
+        }
 
         if (const auto icon = loader.icon(); icon.has_value()) {
             radioButton->setIcon(QIcon::fromTheme(icon.value()));
@@ -114,6 +123,7 @@ void CustomPage::openedImpl()
 {
     if (!m_initialized) {
         auto vlist = APPLICATION->metadataIndex()->get("net.minecraft");
+        m_ui->versionList->setCurrentVersion(kServerMinecraftVersion);
         m_ui->versionList->initialize(vlist.get());
         m_initialized = true;
     } else {
@@ -216,6 +226,10 @@ void CustomPage::suggestCurrent()
         m_dialog->setSuggestedPack(m_selectedVersion->descriptor(), new VanillaCreationTask(m_selectedVersion));
     } else {
         QString suggestedName = QString("%1 %2").arg(m_selectedVersion->descriptor(), m_selectedLoader.displayName());
+        if (m_selectedVersion->descriptor() == kServerMinecraftVersion && m_selectedLoader == ModLoaderType::NeoForge &&
+            m_selectedLoaderVersion->descriptor() == kServerNeoForgeVersion) {
+            suggestedName = QString::fromUtf8(kServerInstanceName);
+        }
         const auto componentId = m_selectedLoader.componentId();
         Q_ASSERT(componentId.has_value());
         m_dialog->setSuggestedPack(suggestedName, new VanillaCreationTask(m_selectedVersion, componentId.value(), m_selectedLoaderVersion));
@@ -228,6 +242,14 @@ void CustomPage::setSelectedVersion(BaseVersion::Ptr version)
     m_selectedVersion = std::move(version);
     suggestCurrent();
     updateLoaderList();
+
+    if (!m_defaultLoaderApplied && m_selectedVersion && m_selectedVersion->descriptor() == kServerMinecraftVersion &&
+        m_neoForgeButton) {
+        m_defaultLoaderApplied = true;
+        m_neoForgeButton->setChecked(true);
+        m_ui->loaderVersionList->setCurrentVersion(kServerNeoForgeVersion);
+        m_ui->loaderVersionList->selectCurrent();
+    }
 }
 
 void CustomPage::setSelectedLoaderVersion(BaseVersion::Ptr version)
